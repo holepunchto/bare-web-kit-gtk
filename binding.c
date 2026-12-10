@@ -31,10 +31,11 @@ bare_web_kit_gtk_exports(js_env_t *env, js_value_t *exports) {
   V("adopt", bare_gobject_adopt)
 
   V("webViewInit", bare_web_kit_gtk_web_view_init)
-  V("webViewLoadURI", bare_web_kit_gtk_web_view_load_uri)
-  V("webViewLoadHTML", bare_web_kit_gtk_web_view_load_html)
+  V("webViewLoadUri", bare_web_kit_gtk_web_view_load_uri)
+  V("webViewLoadHtml", bare_web_kit_gtk_web_view_load_html)
   V("webViewSettings", bare_web_kit_gtk_web_view_settings)
 
+  V("settingsInit", bare_web_kit_gtk_settings_init)
   V("settingsEnableDeveloperExtras", bare_web_kit_gtk_settings_enable_developer_extras)
 #undef V
 

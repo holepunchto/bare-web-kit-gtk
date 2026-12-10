@@ -9,20 +9,23 @@ npm i bare-web-kit-gtk
 ## Usage
 
 ```js
-const { Window } = require('bare-gtk')
+const { Application, Window } = require('bare-gtk')
 const { WebView } = require('bare-web-kit-gtk')
 
 const window = new Window()
 
 window.title = 'Browser'
-window.defaultSize = [800, 600]
+window.defaultWidth = 800
+window.defaultHeight = 600
+
+Application.getDefault().addWindow(window)
 
 const webView = new WebView()
 
 window.child = webView
 window.visible = true
 
-webView.loadURI('https://example.com')
+webView.loadUri('https://example.com')
 ```
 
 ## License

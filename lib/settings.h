@@ -10,6 +10,25 @@
 #include "registry.h"
 
 static js_value_t *
+bare_web_kit_gtk_settings_init(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  bare_gobject_registry_t *registry;
+  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &registry);
+  assert(err == 0);
+
+  WebKitSettings *settings = webkit_settings_new();
+
+  js_value_t *result;
+  err = js_create_uint32(env, bare_gobject_tag(registry, settings), &result);
+  assert(err == 0);
+
+  g_object_unref(settings);
+
+  return result;
+}
+
+static js_value_t *
 bare_web_kit_gtk_settings_enable_developer_extras(js_env_t *env, js_callback_info_t *info) {
   int err;
 
