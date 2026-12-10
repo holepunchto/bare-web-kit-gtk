@@ -47,6 +47,23 @@ bare_web_kit_gtk__read_string(js_env_t *env, js_value_t *value, const char *name
 }
 
 static int
+bare_web_kit_gtk__read_string_or_null(js_env_t *env, js_value_t *value, const char *name, char **result) {
+  int err;
+
+  bool is;
+  err = js_is_null(env, value, &is);
+  assert(err == 0);
+
+  if (is) {
+    *result = NULL;
+
+    return 0;
+  }
+
+  return bare_web_kit_gtk__read_string(env, value, name, result);
+}
+
+static int
 bare_web_kit_gtk__read_bool(js_env_t *env, js_value_t *value, const char *name, bool *result) {
   int err;
 

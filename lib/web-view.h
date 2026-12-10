@@ -40,7 +40,7 @@ bare_web_kit_gtk_web_view_load_uri(js_env_t *env, js_callback_info_t *info) {
   assert(argc == 2);
 
   WebKitWebView *web_view;
-  err = bare_gobject_read_tag(env, registry, argv[0], "webView", (gpointer *) &web_view);
+  err = bare_gobject_read_type(env, registry, argv[0], "webView", WEBKIT_TYPE_WEB_VIEW, (gpointer *) &web_view);
   if (err < 0) return NULL;
 
   char *uri;
@@ -68,24 +68,24 @@ bare_web_kit_gtk_web_view_load_html(js_env_t *env, js_callback_info_t *info) {
   assert(argc == 3);
 
   WebKitWebView *web_view;
-  err = bare_gobject_read_tag(env, registry, argv[0], "webView", (gpointer *) &web_view);
+  err = bare_gobject_read_type(env, registry, argv[0], "webView", WEBKIT_TYPE_WEB_VIEW, (gpointer *) &web_view);
   if (err < 0) return NULL;
 
-  char *html;
-  err = bare_web_kit_gtk__read_string(env, argv[1], "html", &html);
+  char *content;
+  err = bare_web_kit_gtk__read_string(env, argv[1], "content", &content);
   if (err < 0) return NULL;
 
   char *base_uri;
-  err = bare_web_kit_gtk__read_string(env, argv[2], "baseURI", &base_uri);
+  err = bare_web_kit_gtk__read_string_or_null(env, argv[2], "baseUri", &base_uri);
   if (err < 0) {
-    g_free(html);
+    g_free(content);
 
     return NULL;
   }
 
-  webkit_web_view_load_html(web_view, html, base_uri);
+  webkit_web_view_load_html(web_view, content, base_uri);
 
-  g_free(html);
+  g_free(content);
   g_free(base_uri);
 
   return NULL;
@@ -95,22 +95,31 @@ static js_value_t *
 bare_web_kit_gtk_web_view_settings(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 1;
-  js_value_t *argv[1];
+  size_t argc = 2;
+  js_value_t *argv[2];
 
   bare_gobject_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 1);
+  assert(argc == 1 || argc == 2);
 
   WebKitWebView *web_view;
-  err = bare_gobject_read_tag(env, registry, argv[0], "webView", (gpointer *) &web_view);
+  err = bare_gobject_read_type(env, registry, argv[0], "webView", WEBKIT_TYPE_WEB_VIEW, (gpointer *) &web_view);
   if (err < 0) return NULL;
 
-  js_value_t *result;
-  err = js_create_uint32(env, bare_gobject_tag(registry, webkit_web_view_get_settings(web_view)), &result);
-  assert(err == 0);
+  js_value_t *result = NULL;
+
+  if (argc == 1) {
+    err = js_create_uint32(env, bare_gobject_tag(registry, webkit_web_view_get_settings(web_view)), &result);
+    assert(err == 0);
+  } else {
+    WebKitSettings *settings;
+    err = bare_gobject_read_type(env, registry, argv[1], "settings", WEBKIT_TYPE_SETTINGS, (gpointer *) &settings);
+    if (err < 0) return NULL;
+
+    webkit_web_view_set_settings(web_view, settings);
+  }
 
   return result;
 }
